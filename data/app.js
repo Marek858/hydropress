@@ -4,9 +4,20 @@
    ================================================== */
 
 import {
+    MACHINE_CONFIG,
     createInitialState,
-    serializeState
+    serializeState,
+    setPump,
+    setCooling,
+    setTargetForce,
+    setTargetStroke
 } from "./simulation.js";
+
+import {
+    calculateForce,
+    calculatePressure
+} from "./calculations.js";
+
 
 
 /* 1. Inicializacia zariadenia */
@@ -210,6 +221,31 @@ function renderJSON() {
 
 }
 
+/* Zobrazenie strojarskych vypoctov */
+
+function renderCalculations() {
+
+    const maximumForce = calculateForce(
+        MACHINE_CONFIG.maximumPressure,
+        MACHINE_CONFIG.pistonDiameter
+    );
+
+    const requiredPressure = calculatePressure(
+        state.settings.targetForce,
+        MACHINE_CONFIG.pistonDiameter
+    );
+
+    setText(
+        "maximum-force",
+        `${formatNumber(maximumForce, 2)} kN`
+    );
+
+    setText(
+        "required-pressure",
+        formatNumber(requiredPressure, 2)
+    );
+
+}
 
 /* 11. Aktualizacia celeho dashboardu */
 
@@ -220,14 +256,110 @@ function renderDashboard() {
     renderSettings();
     renderMachineStatus();
     renderDiagnostics();
+    renderCalculations();
     renderJSON();
 
 }
 
 
-/* 12. Prve spustenie aplikacie */
+
+/* 12. Spracovanie vysledku ovladania */
+
+function handleControlResult(success) {
+
+    renderDashboard();
+
+    setText(
+        "control-feedback",
+        success ? "" : "Neplatná vstupná hodnota."
+    );
+
+}
+
+
+/* 13. Ovladanie hydraulickeho cerpadla */
+
+document
+    .getElementById("pump-toggle")
+    .addEventListener("click", () => {
+
+        const success = setPump(
+            state,
+            !state.devices.pump
+        );
+
+        handleControlResult(success);
+
+    });
+
+
+/* 14. Ovladanie chladenia oleja */
+
+document
+    .getElementById("cooling-toggle")
+    .addEventListener("click", () => {
+
+        const success = setCooling(
+            state,
+            !state.devices.cooling
+        );
+
+        handleControlResult(success);
+
+    });
+
+
+/* 15. Nastavenie pozadovanej lisovacej sily */
+
+document
+    .getElementById("target-force")
+    .addEventListener("input", (event) => {
+
+        const value = event.target.valueAsNumber;
+
+        const success = setTargetForce(state, value);
+
+        handleControlResult(success);
+
+    });
+
+
+/* 16. Nastavenie pozadovaneho zdvihu */
+
+document
+    .getElementById("target-stroke")
+    .addEventListener("input", (event) => {
+
+        const value = event.target.valueAsNumber;
+
+        const success = setTargetStroke(state, value);
+
+        handleControlResult(success);
+
+    });
+
+
+/* 17. Docasne vypnutie neimplementovanych funkcii */
+
+const pendingControls = [
+    "start-cycle",
+    "stop-cycle",
+    "refill-oil",
+    "reset-counter",
+    "export-csv"
+];
+
+pendingControls.forEach((id) => {
+
+    document.getElementById(id).disabled = true;
+
+});
+
+
+/* 18. Prve spustenie aplikacie */
 
 renderDashboard();
 
 console.log("HydroPress initialized successfully.");
 console.log("Machine state:", state);
+
