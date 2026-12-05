@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Generated build files
+dist/
+
+# PlatformIO
+.pio/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Editor settings
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log
+
+# Test coverage
+coverage/
