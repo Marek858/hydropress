@@ -591,9 +591,109 @@
             <ul id="alarm-list"></ul>
         </section>
 
-        <!-- História výroby -->
-        <section class="panel history">
-            <h2>História lisovacích cyklov</h2>
+        <!-- Historia vyroby a export udajov -->
+<section class="panel history">
+
+    <h2>História lisovacích cyklov</h2>
+
+    <p class="history-description">
+        Evidencia výrobných výsledkov hydraulického lisu HP-01.
+    </p>
+
+    <!-- Vyrobne statistiky -->
+
+    <div class="production-summary">
+
+        <article class="production-stat">
+
+            <h3>Dokončené cykly</h3>
+
+            <strong id="production-total">0</strong>
+
+        </article>
+
+        <article class="production-stat">
+
+            <h3>Priemerná maximálna sila</h3>
+
+            <strong id="production-average-force">0 kN</strong>
+
+        </article>
+
+        <article class="production-stat">
+
+            <h3>Priemerné trvanie</h3>
+
+            <strong id="production-average-duration">0 s</strong>
+
+        </article>
+
+        <article class="production-stat">
+
+            <h3>Najvyššia dosiahnutá sila</h3>
+
+            <strong id="production-maximum-force">0 kN</strong>
+
+        </article>
+
+    </div>
+
+    <!-- Tabulka vyrobnych zaznamov -->
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th scope="col">Cyklus</th>
+
+                    <th scope="col">Čas dokončenia</th>
+
+                    <th scope="col">Sila [kN]</th>
+
+                    <th scope="col">Zdvih [mm]</th>
+
+                    <th scope="col">Trvanie [s]</th>
+
+                    <th scope="col">Výsledok</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="cycle-history"></tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Export udajov -->
+
+    <div class="history-actions">
+
+        <button id="export-csv" type="button">
+
+            Exportovať údaje do CSV
+
+        </button>
+
+        <p id="export-feedback" role="status"></p>
+
+    </div>
+
+    <p class="history-note">
+
+        Uchováva sa posledných 100 dokončených cyklov.
+        Štatistiky sily a trvania vychádzajú z týchto záznamov.
+        Údaje sú uložené v pamäti počas aktuálnej relácie.
+
+    </p>
+
+</section>
+
 
             <div class="table-wrapper">
                 <table>

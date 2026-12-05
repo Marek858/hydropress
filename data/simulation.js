@@ -1022,3 +1022,32 @@ export function resetFault(state) {
     return true;
 
 }
+
+/* ==================================================
+   17. Reset vyrobnych udajov
+   ================================================== */
+
+export function resetProductionCounter(state) {
+
+    if (
+        state.devices.pump
+        || state.status === "running"
+        || state.status === "fault"
+    ) {
+
+        return false;
+
+    }
+
+    state.production.cycleCount = 0;
+
+    state.cycleHistory = [];
+
+    state.diagnostics.message =
+        "Počítadlo a história výroby boli vynulované.";
+
+    updateTimestamp(state);
+
+    return true;
+
+}

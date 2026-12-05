@@ -1017,3 +1017,139 @@ input[type="range"]:disabled {
     opacity: 0.45;
     cursor: not-allowed;
 }
+
+/* ==================================================
+   24. Historia vyroby a vyrobne statistiky
+   ================================================== */
+
+.history-description {
+    font-size: 0.85rem;
+    color: #a0aec0;
+    margin-bottom: 20px;
+}
+
+.production-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.production-stat {
+    min-width: 0;
+    padding: 18px;
+    background: var(--panel-dark);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.production-stat h3 {
+    font-size: 0.8rem;
+    color: #a0aec0;
+    font-weight: 500;
+    margin-bottom: 10px;
+}
+
+.production-stat strong {
+    color: var(--primary);
+    font-size: clamp(1.1rem, 2vw, 1.6rem);
+    font-variant-numeric: tabular-nums;
+}
+
+.history .table-wrapper {
+    max-height: 420px;
+    overflow: auto;
+}
+
+.history table {
+    min-width: 650px;
+}
+
+.history th {
+    position: sticky;
+    top: 0;
+    background: var(--panel-dark);
+    z-index: 1;
+}
+
+.history td {
+    font-variant-numeric: tabular-nums;
+}
+
+.history tbody tr:hover {
+    background: rgba(245, 158, 11, 0.04);
+}
+
+.history-empty {
+    padding: 30px;
+    text-align: center;
+    color: #a0aec0;
+}
+
+.cycle-result-ok {
+    color: var(--success);
+    font-weight: 600;
+}
+
+.history-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+#export-csv {
+    background: #166534;
+    color: #ffffff;
+    border-color: #22c55e;
+}
+
+#export-csv:hover:not(:disabled) {
+    background: #15803d;
+}
+
+#export-feedback {
+    color: var(--success);
+    font-size: 0.85rem;
+}
+
+.history-note {
+    margin-top: 14px;
+    color: #a0aec0;
+    font-size: 0.8rem;
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 850px) {
+
+    .production-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .production-stat {
+        padding: 12px;
+    }
+
+    .production-summary {
+        gap: 10px;
+    }
+
+    .history-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    #export-csv {
+        width: 100%;
+    }
+
+}

@@ -16,7 +16,8 @@ import {
     updateSimulation,
     setOilLeak,
     refillOil,
-    resetFault
+    resetFault,
+    resetProductionCounter
 } from "./simulation.js";
 
 import {
@@ -31,6 +32,11 @@ import {
     recordCycleSample,
     renderCycleCharts
 } from "./charts.js";
+
+import {
+    renderHistory,
+    downloadCSV
+} from "./history.js";
 
 
 
@@ -333,6 +339,17 @@ function renderCycleControls() {
     document.getElementById("target-stroke").disabled =
         running || fault;
 
+    /* Dostupnost vyrobnych funkcii */
+
+document.getElementById("reset-counter").disabled =
+    state.devices.pump
+    || running
+    || fault
+    || state.production.cycleCount === 0;
+
+document.getElementById("export-csv").disabled =
+    state.cycleHistory.length === 0;
+
 
     /* Simulacia poruchy */
 
@@ -372,6 +389,7 @@ function renderDashboard() {
     renderCycleControls();
     renderPress(state);
     renderCycleCharts(state);
+    renderHistory(state);
     renderJSON();
 
 }
@@ -538,16 +556,53 @@ document
 
 /* 17. Docasne vypnutie neimplementovanych funkcii */
 
-const pendingControls = [
-    "reset-counter",
-    "export-csv"
-];
+/* Reset pocitadla a historie vyroby */
 
-pendingControls.forEach((id) => {
+document
+    .getElementById("reset-counter")
+    .addEventListener("click", () => {
 
-    document.getElementById(id).disabled = true;
+        const confirmed = window.confirm(
+            "Naozaj chcete vynulovať počítadlo "
+            + "a vymazať históriu výroby?"
+        );
 
-});
+        if (!confirmed) {
+            return;
+        }
+
+        const success = resetProductionCounter(state);
+
+        handleControlResult(success);
+
+        if (success) {
+
+            setText("export-feedback", "");
+
+        }
+
+    });
+
+
+/* Export vyrobnych udajov do CSV */
+
+document
+    .getElementById("export-csv")
+    .addEventListener("click", () => {
+
+        const success = downloadCSV(
+            state.cycleHistory
+        );
+
+        setText(
+            "export-feedback",
+            success
+                ? "Export CSV bol pripravený."
+                : "Nie sú dostupné žiadne výrobné údaje."
+        );
+
+    });
+
 
 
 /* 18. Prve spustenie aplikacie */
