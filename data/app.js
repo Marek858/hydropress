@@ -10,7 +10,10 @@ import {
     setPump,
     setCooling,
     setTargetForce,
-    setTargetStroke
+    setTargetStroke,
+    startCycle,
+    stopCycle,
+    updateSimulation
 } from "./simulation.js";
 
 import {
@@ -246,7 +249,26 @@ function renderCalculations() {
     );
 
 }
+/* Dostupnost ovladacich prvkov */
 
+function renderCycleControls() {
+
+    const running = state.status === "running";
+
+    document.getElementById("start-cycle").disabled =
+        !state.devices.pump || running
+        || state.status === "fault";
+
+    document.getElementById("stop-cycle").disabled =
+        !state.devices.pump && !running;
+
+    document.getElementById("target-force").disabled =
+        running;
+
+    document.getElementById("target-stroke").disabled =
+        running;
+
+}
 /* 11. Aktualizacia celeho dashboardu */
 
 function renderDashboard() {
@@ -257,10 +279,10 @@ function renderDashboard() {
     renderMachineStatus();
     renderDiagnostics();
     renderCalculations();
+    renderCycleControls();
     renderJSON();
 
 }
-
 
 
 /* 12. Spracovanie vysledku ovladania */
@@ -271,7 +293,7 @@ function handleControlResult(success) {
 
     setText(
         "control-feedback",
-        success ? "" : "Neplatná vstupná hodnota."
+        success ? "" : "Príkaz nie je dostupný alebo vstup je neplatný."
     );
 
 }
@@ -338,12 +360,34 @@ document
 
     });
 
+/* Spustenie lisovacieho cyklu */
+
+document
+    .getElementById("start-cycle")
+    .addEventListener("click", () => {
+
+        const success = startCycle(state);
+
+        handleControlResult(success);
+
+    });
+
+
+/* Zastavenie lisovacieho cyklu */
+
+document
+    .getElementById("stop-cycle")
+    .addEventListener("click", () => {
+
+        const success = stopCycle(state);
+
+        handleControlResult(success);
+
+    });
 
 /* 17. Docasne vypnutie neimplementovanych funkcii */
 
 const pendingControls = [
-    "start-cycle",
-    "stop-cycle",
     "refill-oil",
     "reset-counter",
     "export-csv"
@@ -363,3 +407,12 @@ renderDashboard();
 console.log("HydroPress initialized successfully.");
 console.log("Machine state:", state);
 
+/* Automaticka aktualizacia simulacie */
+
+setInterval(() => {
+
+    updateSimulation(state);
+
+    renderDashboard();
+
+}, MACHINE_CONFIG.updateInterval);

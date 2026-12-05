@@ -36,10 +36,8 @@ export function calculateForce(pressure, diameter) {
 
     const area = calculatePistonArea(diameter);
 
-    // Prevod tlaku z bar na N/mm2
     const pressureMPa = pressure * 0.1;
 
-    // Prevod vyslednej sily z N na kN
     return pressureMPa * area / 1000;
 
 }
@@ -90,5 +88,21 @@ export function calculateElectricalPower(
         calculateHydraulicPower(pressure, flow);
 
     return hydraulicPower / efficiency;
+
+}
+
+
+/* 7. Vypocet rychlosti piesta [mm/s] */
+
+export function calculatePistonSpeed(flow, diameter) {
+
+    validateNumber(flow, "Prietok");
+
+    const area = calculatePistonArea(diameter);
+
+    // Prevod prietoku z l/min na mm3/s
+    const flowMM3 = flow * 1000000 / 60;
+
+    return flowMM3 / area;
 
 }
