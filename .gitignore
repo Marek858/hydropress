@@ -24,3 +24,13 @@ Thumbs.db
 
 # Test coverage
 coverage/
+
+# Python generated files
+__pycache__/
+*.pyc
+
+# Node.js dependencies
+node_modules/
+
+# Generated distribution files
+/dist/

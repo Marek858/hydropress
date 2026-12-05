@@ -4,23 +4,740 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>HydroPress | IoT Dashboard</title>
+    <meta name="description"
+          content="HydroPress - IoT monitorovanie a simulácia hydraulického lisu.">
+
+    <title>HydroPress | Hydraulic Press Dashboard</title>
+
+<link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-    <header>
-        <h1>HydroPress</h1>
-        <p>Inteligentný monitorovací a riadiaci systém hydraulického lisu</p>
+    <!-- Hlavička aplikácie -->
+    <header class="app-header">
+        <div class="brand">
+            <h1>HydroPress</h1>
+            <p>Inteligentný monitorovací systém hydraulického lisu</p>
+        </div>
+
+        <div class="connection-status">
+            <span>HP-01</span>
+            <span id="connection-status">Režim simulácie</span>
+        </div>
     </header>
 
-    <main>
-        <h2>Monitorovanie hydraulického lisu</h2>
-        <p>Webové rozhranie je vo vývoji.</p>
+    <main class="dashboard">
+
+        <!-- Informácie o stave stroja -->
+        <section class="machine-status">
+            <h2>Stav hydraulického lisu</h2>
+
+            <p>
+                Prevádzkový stav:
+                <strong id="machine-status">Pripravený</strong>
+            </p>
+
+            <p>
+                Fáza cyklu:
+                <strong id="cycle-phase">Nečinnosť</strong>
+            </p>
+
+            <p>
+                Posledná aktualizácia:
+                <span id="last-update">--</span>
+            </p>
+        </section>
+
+        <!-- Monitorované prevádzkové veličiny -->
+        <section class="monitoring">
+            <h2>Prevádzkové veličiny</h2>
+
+            <div class="sensor-grid">
+
+                <article class="sensor-card">
+                    <h3>Hydraulický tlak</h3>
+                    <p><span id="pressure">--</span> bar</p>
+                </article>
+
+                <article class="sensor-card">
+                    <h3>Lisovacia sila</h3>
+                    <p><span id="force">--</span> kN</p>
+                </article>
+
+                <article class="sensor-card">
+                    <h3>Teplota oleja</h3>
+                    <p><span id="oil-temperature">--</span> °C</p>
+                </article>
+
+                <article class="sensor-card">
+                    <h3>Hladina oleja</h3>
+                    <p><span id="oil-level">--</span> %</p>
+                </article>
+
+                <article class="sensor-card">
+                    <h3>Poloha piesta</h3>
+                    <p><span id="piston-position">--</span> mm</p>
+                </article>
+
+                <article class="sensor-card">
+                    <h3>Rýchlosť piesta</h3>
+                    <p><span id="piston-speed">--</span> mm/s</p>
+                </article>
+
+                <article class="sensor-card">
+                    <h3>Elektrický príkon</h3>
+                    <p><span id="power">--</span> kW</p>
+                </article>
+
+                <article class="sensor-card">
+                    <h3>Dokončené cykly</h3>
+                    <p><span id="cycle-count">--</span> ks</p>
+                </article>
+
+            </div>
+        </section>
+
+        <div class="operation-grid">
+
+            <!-- Vizualizácia mechanizmu -->
+            <section class="panel visualization">
+                <h2>Vizualizácia hydraulického lisu</h2>
+
+                <div id="press-visualization">
+
+    <svg id="press-model"
+         viewBox="0 0 440 390"
+         role="img"
+         aria-labelledby="press-title press-description">
+
+        <title id="press-title">Hydraulický lis HP-01</title>
+
+        <desc id="press-description">
+            Schematická vizualizácia hydraulického lisu,
+            pohybu piesta, súčiastky a hydraulických komponentov.
+        </desc>
+
+        <!-- Metalicke farebne prechody -->
+        <defs>
+            <linearGradient id="steel-gradient">
+                <stop offset="0%" stop-color="#475569"/>
+                <stop offset="50%" stop-color="#cbd5e1"/>
+                <stop offset="100%" stop-color="#64748b"/>
+            </linearGradient>
+
+            <linearGradient id="workpiece-gradient">
+                <stop offset="0%" stop-color="#92400e"/>
+                <stop offset="50%" stop-color="#fbbf24"/>
+                <stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+        </defs>
+
+        <!-- Nosny ram lisu -->
+        <g id="press-frame">
+
+            <rect x="45" y="26"
+                  width="224" height="23" rx="3"
+                  fill="#64748b"/>
+
+            <rect x="52" y="49"
+                  width="18" height="278"
+                  fill="url(#steel-gradient)"/>
+
+            <rect x="244" y="49"
+                  width="18" height="278"
+                  fill="url(#steel-gradient)"/>
+
+            <rect x="39" y="327"
+                  width="235" height="18" rx="3"
+                  fill="#64748b"/>
+
+            <text x="157" y="42"
+                  text-anchor="middle"
+                  fill="#ffffff"
+                  font-size="12"
+                  font-weight="bold">HP-01</text>
+
+        </g>
+
+        <!-- Hydraulicky valec -->
+        <g id="hydraulic-cylinder">
+
+            <rect x="114" y="49"
+                  width="86" height="44" rx="5"
+                  fill="#475569"
+                  stroke="#94a3b8"/>
+
+            <rect id="cylinder-pressure"
+                  x="120" y="55"
+                  width="74" height="9" rx="2"
+                  fill="#64748b"/>
+
+        </g>
+
+        <!-- Pohybliva piestnica -->
+        <rect id="piston-rod"
+              x="144" y="93"
+              width="26" height="20"
+              fill="url(#steel-gradient)"/>
+
+        <!-- Lisovacia doska -->
+        <rect id="press-plate"
+              x="91" y="113"
+              width="132" height="12" rx="2"
+              fill="#94a3b8"
+              stroke="#475569"/>
+
+        <!-- Lisovana suciastka -->
+        <rect id="workpiece"
+              x="116" y="201.8"
+              width="82" height="39.2" rx="2"
+              fill="url(#workpiece-gradient)"
+              stroke="#fbbf24"/>
+
+        <!-- Nastavitelna podpera modelu -->
+        <rect id="workpiece-support"
+              x="91" y="241"
+              width="132" height="86"
+              fill="#475569"/>
+
+        <!-- Schematicke hydraulicke potrubie -->
+        <g id="hydraulic-lines"
+           fill="none"
+           stroke="#475569"
+           stroke-width="4">
+
+            <path d="M200 62 H320 V210 H335"/>
+            <path d="M335 248 V286"/>
+
+        </g>
+
+        <!-- Hydraulicke cerpadlo -->
+        <g id="pump-symbol">
+
+            <circle cx="335" cy="228" r="20"
+                    fill="#192635"
+                    stroke="#64748b"
+                    stroke-width="2"/>
+
+            <path id="pump-arrow"
+                  d="M326 219 L343 228 L326 237 Z"
+                  fill="#64748b"/>
+
+            <text x="335" y="266"
+                  text-anchor="middle"
+                  fill="#94a3b8"
+                  font-size="10">ČERPADLO</text>
+
+        </g>
+
+        <!-- Chladenie oleja -->
+        <g id="cooling-symbol">
+
+            <circle cx="335" cy="148" r="19"
+                    fill="#192635"
+                    stroke="#64748b"
+                    stroke-width="2"/>
+
+            <g id="cooling-fan"
+               stroke="#64748b"
+               stroke-width="3"
+               stroke-linecap="round">
+
+                <path d="M335 135 V161"/>
+                <path d="M322 148 H348"/>
+                <path d="M326 139 L344 157"/>
+                <path d="M344 139 L326 157"/>
+
+            </g>
+
+            <text x="335" y="117"
+                  text-anchor="middle"
+                  fill="#94a3b8"
+                  font-size="10">CHLADENIE</text>
+
+        </g>
+
+        <!-- Olejova nadrz -->
+        <g id="oil-tank">
+
+            <rect x="303" y="286"
+                  width="65" height="48" rx="4"
+                  fill="#192635"
+                  stroke="#64748b"/>
+
+            <rect id="oil-fill"
+                  x="308" y="295"
+                  width="55" height="34"
+                  fill="#2563eb"
+                  opacity="0.7"/>
+
+            <text x="335" y="349"
+                  text-anchor="middle"
+                  fill="#94a3b8"
+                  font-size="10">OLEJOVÁ NÁDRŽ</text>
+
+        </g>
+
+        <!-- Stupnica zdvihu -->
+        <g fill="#94a3b8" font-size="10">
+
+            <text x="24" y="110"
+                  text-anchor="middle">mm</text>
+
+            <line x1="30" y1="125"
+                  x2="30" y2="285"
+                  stroke="#64748b"/>
+
+            <path d="M24 125 H36
+                     M24 165 H36
+                     M24 205 H36
+                     M24 245 H36
+                     M24 285 H36"
+                  stroke="#94a3b8"/>
+
+            <text x="20" y="128" text-anchor="end">0</text>
+            <text x="20" y="168" text-anchor="end">50</text>
+            <text x="20" y="208" text-anchor="end">100</text>
+            <text x="20" y="248" text-anchor="end">150</text>
+            <text x="20" y="288" text-anchor="end">200</text>
+
+        </g>
+
+        <!-- Pohyblivy ukazovatel polohy -->
+        <path id="position-indicator"
+              d="M31 125 L41 120 V130 Z"
+              fill="#f59e0b"/>
+
+        <!-- Aktualne prevadzkove udaje -->
+        <g fill="#e2e8f0"
+           font-size="11"
+           text-anchor="middle">
+
+            <text id="svg-position"
+                  x="85" y="370">0 mm</text>
+
+            <text id="svg-pressure"
+                  x="220" y="370">0 bar</text>
+
+            <text id="svg-force"
+                  x="350" y="370">0 kN</text>
+
+        </g>
+
+    </svg>
+
+</div>
+
+
+                <p>
+                    Aktuálna fáza:
+                    <strong id="visualization-phase">Nečinnosť</strong>
+                </p>
+            </section>
+
+            <!-- Ovládacie prvky -->
+            <section class="panel controls">
+                <h2>Ovládanie hydraulického lisu</h2>
+
+                <div class="control-group">
+                    <h3>Hydraulické čerpadlo</h3>
+
+                    <p id="pump-status">Vypnuté</p>
+
+                    <button id="pump-toggle"
+                            type="button"
+                            aria-pressed="false">
+                        Čerpadlo ZAP/VYP
+                    </button>
+                </div>
+
+                <div class="control-group">
+                    <h3>Chladenie oleja</h3>
+
+                    <p id="cooling-status">Vypnuté</p>
+
+                    <button id="cooling-toggle"
+                            type="button"
+                            aria-pressed="false">
+                        Chladenie ZAP/VYP
+                    </button>
+                </div>
+
+                <div class="control-group">
+                    <label for="target-force">
+                        Požadovaná lisovacia sila
+                    </label>
+
+                    <input type="range"
+                           id="target-force"
+                           min="10"
+                           max="150"
+                           step="5"
+                           value="80">
+
+                    <output id="target-force-value"
+                            for="target-force">80</output> kN
+                        <p>
+                Potrebný teoretický tlak:
+                    <strong id="required-pressure">--</strong> bar
+                        </p>
+                </div>
+
+                <div class="control-group">
+                    <label for="target-stroke">
+                        Požadovaný zdvih piesta
+                    </label>
+
+                    <input type="range"
+                           id="target-stroke"
+                           min="20"
+                           max="200"
+                           step="5"
+                           value="120">
+
+                    <output id="target-stroke-value"
+                            for="target-stroke">120</output> mm
+                </div>
+
+                <div class="action-buttons">
+                    <p id="control-feedback" role="status"></p>
+                    <button id="start-cycle" type="button">
+                        Spustiť lisovací cyklus
+                    </button>
+
+                    <button id="stop-cycle" type="button">
+                        STOP simulácie
+                    </button>
+
+                    <button id="refill-oil" type="button">
+                        Doplniť olej
+                    </button>
+
+                    <button id="leak-toggle"
+                        type="button"
+                        aria-pressed="false">
+                    Simulácia úniku: VYP
+                    </button>
+
+                    <button id="reset-fault" type="button">
+                    Reset poruchy
+                    </button>
+
+                    <button id="reset-counter" type="button">
+                        Reset počítadla
+                    </button>
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- Technické parametre -->
+        <section class="panel technical-data">
+            <h2>Technické parametre modelového lisu</h2>
+
+            <dl>
+                <dt>Označenie zariadenia</dt>
+                <dd>HP-01</dd>
+
+                <dt>Priemer piesta</dt>
+                <dd>100 mm</dd>
+
+                <dt>Maximálny modelový tlak</dt>
+                <dd>200 bar</dd>
+
+                <dt>Maximálny zdvih</dt>
+                <dd>200 mm</dd>
+
+                <dt>Maximálna teoretická sila</dt>
+                <dd id="maximum-force">-- kN</dd>
+            </dl>
+        </section>
+
+        <!-- Graf prevádzkových údajov -->
+        <!-- Dynamicke technicke grafy -->
+<section class="panel charts">
+
+    <div class="chart-heading">
+
+        <div>
+
+            <h2>Analýza lisovacieho cyklu</h2>
+
+            <p class="chart-description">
+                Dynamický záznam prevádzkových veličín
+                hydraulického lisu HP-01.
+            </p>
+
+        </div>
+
+        <p id="chart-status" data-status="idle">
+            Čaká sa na lisovací cyklus.
+        </p>
+
+    </div>
+
+    <!-- Suhrnne vysledky -->
+
+    <div class="chart-summary">
+
+        <article class="chart-stat">
+            <h3>Maximálna sila</h3>
+            <strong id="chart-maximum-force">0 kN</strong>
+        </article>
+
+        <article class="chart-stat">
+            <h3>Maximálny tlak</h3>
+            <strong id="chart-maximum-pressure">0 bar</strong>
+        </article>
+
+        <article class="chart-stat">
+            <h3>Maximálny zdvih</h3>
+            <strong id="chart-maximum-position">0 mm</strong>
+        </article>
+
+        <article class="chart-stat">
+            <h3>Trvanie merania</h3>
+            <strong id="chart-duration">0 s</strong>
+        </article>
+
+    </div>
+
+    <!-- Graf lisovacej sily -->
+
+    <div class="chart-block">
+
+        <h3 class="chart-force-title">
+            Lisovacia sila F(t)
+        </h3>
+
+        <canvas id="force-chart"
+                width="800"
+                height="220"
+                role="img"
+                aria-label="Graf lisovacej sily v závislosti od času">
+
+            Graf lisovacej sily.
+
+        </canvas>
+
+    </div>
+
+    <!-- Graf hydraulickeho tlaku -->
+
+    <div class="chart-block">
+
+        <h3 class="chart-pressure-title">
+            Hydraulický tlak p(t)
+        </h3>
+
+        <canvas id="pressure-chart"
+                width="800"
+                height="220"
+                role="img"
+                aria-label="Graf hydraulického tlaku v závislosti od času">
+
+            Graf hydraulického tlaku.
+
+        </canvas>
+
+    </div>
+
+    <!-- Graf polohy piesta -->
+
+    <div class="chart-block">
+
+        <h3 class="chart-position-title">
+            Poloha piesta s(t)
+        </h3>
+
+        <canvas id="position-chart"
+                width="800"
+                height="220"
+                role="img"
+                aria-label="Graf polohy piesta v závislosti od času">
+
+            Graf polohy piesta.
+
+        </canvas>
+
+    </div>
+
+    <p class="chart-note">
+
+        Interval zaznamenávania: 1 sekunda.
+        Výsledky predstavujú údaje softvérovej simulácie.
+
+    </p>
+
+</section>
+
+
+        <!-- Diagnostika -->
+        <section class="panel diagnostics">
+            <h2>Diagnostika a alarmy</h2>
+
+            <p id="diagnostic-status" role="status">
+                Čaká sa na inicializáciu simulácie.
+            </p>
+            <h3 class="alarm-heading">
+                História diagnostických udalostí
+            </h3>
+
+            <p class="alarm-description">
+                Posledných 100 zaznamenaných alarmov zariadenia HP-01.
+            </p>
+            <ul id="alarm-list"></ul>
+        </section>
+
+        <!-- Historia vyroby a export udajov -->
+<section class="panel history">
+
+    <h2>História lisovacích cyklov</h2>
+
+    <p class="history-description">
+        Evidencia výrobných výsledkov hydraulického lisu HP-01.
+    </p>
+
+    <!-- Vyrobne statistiky -->
+
+    <div class="production-summary">
+
+        <article class="production-stat">
+
+            <h3>Dokončené cykly</h3>
+
+            <strong id="production-total">0</strong>
+
+        </article>
+
+        <article class="production-stat">
+
+            <h3>Priemerná maximálna sila</h3>
+
+            <strong id="production-average-force">0 kN</strong>
+
+        </article>
+
+        <article class="production-stat">
+
+            <h3>Priemerné trvanie</h3>
+
+            <strong id="production-average-duration">0 s</strong>
+
+        </article>
+
+        <article class="production-stat">
+
+            <h3>Najvyššia dosiahnutá sila</h3>
+
+            <strong id="production-maximum-force">0 kN</strong>
+
+        </article>
+
+    </div>
+
+    <!-- Tabulka vyrobnych zaznamov -->
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th scope="col">Cyklus</th>
+
+                    <th scope="col">Čas dokončenia</th>
+
+                    <th scope="col">Sila [kN]</th>
+
+                    <th scope="col">Zdvih [mm]</th>
+
+                    <th scope="col">Trvanie [s]</th>
+
+                    <th scope="col">Výsledok</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="cycle-history"></tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Export udajov -->
+
+    <div class="history-actions">
+
+        <button id="export-csv" type="button">
+
+            Exportovať údaje do CSV
+
+        </button>
+
+        <p id="export-feedback" role="status"></p>
+
+    </div>
+
+    <p class="history-note">
+
+        Uchováva sa posledných 100 dokončených cyklov.
+        Štatistiky sily a trvania vychádzajú z týchto záznamov.
+        Údaje sú uložené v pamäti počas aktuálnej relácie.
+
+    </p>
+
+</section>
+
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Cyklus</th>
+                            <th scope="col">Čas</th>
+                            <th scope="col">Sila [kN]</th>
+                            <th scope="col">Zdvih [mm]</th>
+                            <th scope="col">Výsledok</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="cycle-history">
+                    </tbody>
+                </table>
+            </div>
+
+            <button id="export-csv" type="button">
+                Exportovať údaje do CSV
+            </button>
+        </section>
+
+        <!-- JSON reprezentácia stavu zariadenia -->
+        <section class="panel json-panel">
+            <h2>Dátový výstup zariadenia</h2>
+
+            <details>
+                <summary>Zobraziť stav zariadenia vo formáte JSON</summary>
+
+                <pre id="json-output">{}</pre>
+            </details>
+        </section>
+
     </main>
 
-    <footer>
+    <!-- Pätička aplikácie -->
+    <footer class="app-footer">
         <p>HydroPress &copy; 2026 | Laboratórny tréning</p>
+        <p>ESP8266 IoT Dashboard | Softvérová simulácia</p>
+        <p>Vzdelávací model – nie je určený na priame riadenie stroja.</p>
     </footer>
+
+<script type="module" src="app.js"></script>
 
 </body>
 </html>

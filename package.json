@@ -1,0 +1,11 @@
+{
+    "name": "hydropress",
+    "version": "0.1.0",
+    "private": true,
+    "description": "IoT hydraulic press monitoring and simulation dashboard",
+    "type": "module",
+    "scripts": {
+        "test": "node --test"
+    },
+    "license": "UNLICENSED"
+}

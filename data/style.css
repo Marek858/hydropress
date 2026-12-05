@@ -1,0 +1,1155 @@
+/* ==================================================
+   HYDROPRESS - Industrial IoT Dashboard
+   Graficky dizajn a responzivne rozhranie
+   ================================================== */
+
+
+/* 1. Globalne premenne */
+
+:root {
+    --background: #0c1420;
+    --panel: #192635;
+    --panel-dark: #111c2a;
+    --border: #334155;
+
+    --primary: #f59e0b;
+    --primary-hover: #fbbf24;
+
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+
+    --text: #e2e8f0;
+    --text-muted: #a0aec0;
+    --white: #ffffff;
+
+    --radius: 12px;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+
+    color-scheme: dark;
+}
+
+
+/* 2. Zakladne nastavenia */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+h1,
+h2,
+h3 {
+    color: var(--white);
+}
+
+h2 {
+    font-size: 1.15rem;
+    margin-bottom: 18px;
+}
+
+h3 {
+    font-size: 0.95rem;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 4px;
+}
+
+
+/* 3. Hlavicka aplikacie */
+
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+
+    padding: 24px 4%;
+    background: var(--panel-dark);
+
+    border-bottom: 3px solid var(--primary);
+}
+
+.brand h1 {
+    font-size: 2rem;
+    color: var(--primary);
+    letter-spacing: 2px;
+    line-height: 1.2;
+}
+
+.brand p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 6px;
+}
+
+.connection-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.connection-status > span:first-child {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+#connection-status {
+    color: var(--success);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+#connection-status::before {
+    content: "";
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 7px;
+    background: var(--success);
+    border-radius: 50%;
+}
+
+
+/* 4. Hlavny dashboard */
+
+.dashboard {
+    width: min(94%, 1500px);
+    margin: 28px auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.panel,
+.machine-status {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    min-width: 0;
+}
+
+
+/* 5. Stav hydraulickeho lisu */
+
+.machine-status {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 30px;
+
+    border-left: 4px solid var(--primary);
+}
+
+.machine-status h2 {
+    flex-basis: 100%;
+    margin-bottom: 0;
+}
+
+.machine-status p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+#machine-status {
+    color: var(--success);
+}
+
+#cycle-phase {
+    color: var(--primary);
+}
+
+
+/* 6. Monitorovane veliciny */
+
+.sensor-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.sensor-card {
+    position: relative;
+
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--primary);
+
+    padding: 20px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.sensor-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+}
+
+.sensor-card h3 {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 12px;
+}
+
+.sensor-card p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+.sensor-card p span {
+    color: var(--white);
+    font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.5px;
+}
+
+
+/* 7. Rozlozenie ovladania a vizualizacie */
+
+.operation-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+}
+
+.visualization {
+    display: flex;
+    flex-direction: column;
+}
+
+#press-visualization {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    min-height: 320px;
+    padding: 24px;
+
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+
+    background-color: var(--panel-dark);
+    background-image:
+        linear-gradient(
+            rgba(148, 163, 184, 0.05) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(148, 163, 184, 0.05) 1px,
+            transparent 1px
+        );
+
+    background-size: 24px 24px;
+
+    color: var(--text-muted);
+    text-align: center;
+}
+
+#press-visualization svg {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+}
+
+.visualization > p {
+    margin-top: 16px;
+    text-align: center;
+}
+
+#visualization-phase {
+    color: var(--primary);
+}
+
+
+/* 8. Ovladacie prvky */
+
+.control-group {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.control-group h3 {
+    margin-bottom: 5px;
+}
+
+.control-group p {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+}
+
+.control-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.control-group output {
+    color: var(--primary);
+    font-size: 1.15rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* 9. Posuvniky */
+
+input[type="range"] {
+    display: block;
+    width: 100%;
+    margin: 12px 0;
+    cursor: pointer;
+    accent-color: var(--primary);
+    min-height: 24px;
+}
+
+
+/* 10. Tlacidla */
+
+button {
+    border: 1px solid var(--border);
+    border-radius: 7px;
+
+    padding: 11px 16px;
+    min-height: 44px;
+
+    background: var(--panel-dark);
+    color: var(--text);
+
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s,
+        border-color 0.2s;
+}
+
+button:hover {
+    background: #26384b;
+    border-color: var(--primary);
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+#pump-toggle,
+#cooling-toggle {
+    width: 100%;
+}
+
+button[aria-pressed="true"] {
+    background: #14532d;
+    border-color: var(--success);
+    color: #dcfce7;
+}
+
+.action-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 22px;
+}
+
+#start-cycle {
+    background: #166534;
+    border-color: #22c55e;
+    color: var(--white);
+}
+
+#start-cycle:hover {
+    background: #15803d;
+}
+
+#stop-cycle {
+    background: #991b1b;
+    border-color: var(--danger);
+    color: var(--white);
+}
+
+#stop-cycle:hover {
+    background: #b91c1c;
+}
+
+#refill-oil,
+#reset-counter {
+    background: #26384b;
+}
+
+#export-csv {
+    margin-top: 18px;
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--background);
+}
+
+#export-csv:hover {
+    background: var(--primary-hover);
+}
+
+
+/* 11. Technicke parametre */
+
+.technical-data dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 20px;
+}
+
+.technical-data dt {
+    color: var(--text-muted);
+}
+
+.technical-data dd {
+    font-weight: 600;
+    text-align: right;
+}
+
+#maximum-force {
+    color: var(--primary);
+}
+
+
+/* 12. Grafy */
+
+.charts canvas {
+    display: block;
+
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+
+    background: var(--panel-dark);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+
+/* 13. Diagnostika a alarmy */
+
+#diagnostic-status {
+    background: var(--panel-dark);
+    border-left: 4px solid var(--primary);
+    border-radius: 6px;
+    padding: 14px;
+}
+
+#alarm-list {
+    list-style: none;
+    margin-top: 16px;
+}
+
+#alarm-list li {
+    padding: 12px;
+    margin-bottom: 8px;
+    background: var(--panel-dark);
+    border-left: 3px solid var(--warning);
+    border-radius: 4px;
+}
+
+.status-normal {
+    color: var(--success) !important;
+}
+
+.status-warning {
+    color: var(--warning) !important;
+}
+
+.status-critical {
+    color: var(--danger) !important;
+}
+
+
+/* 14. Historia lisovacich cyklov */
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 520px;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+th {
+    background: var(--panel-dark);
+    color: var(--primary);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+td {
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+}
+
+tbody tr:hover {
+    background: #26384b;
+}
+
+
+/* 15. JSON vystup */
+
+.json-panel summary {
+    cursor: pointer;
+    color: var(--primary);
+    font-weight: 600;
+}
+
+#json-output {
+    margin-top: 16px;
+    padding: 18px;
+
+    background: var(--panel-dark);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    font-family: Consolas, monospace;
+    font-size: 0.85rem;
+    color: #86efac;
+
+    overflow-x: auto;
+    max-height: 400px;
+}
+
+
+/* 16. Paticka */
+
+.app-footer {
+    margin-top: 40px;
+    padding: 25px 20px;
+
+    background: var(--panel-dark);
+    border-top: 1px solid var(--border);
+
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.app-footer p:first-child {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.app-footer p + p {
+    margin-top: 5px;
+}
+
+
+/* 17. Responzivny dizajn - tablet */
+
+@media (max-width: 1050px) {
+
+    .sensor-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .operation-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+/* 18. Responzivny dizajn - mobil */
+
+@media (max-width: 600px) {
+
+    .app-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px;
+    }
+
+    .brand h1 {
+        font-size: 1.7rem;
+    }
+
+    .dashboard {
+        width: 94%;
+        margin: 16px auto;
+        gap: 16px;
+    }
+
+    .panel,
+    .machine-status {
+        padding: 16px;
+    }
+
+    .machine-status {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .sensor-grid {
+        gap: 10px;
+    }
+
+    .sensor-card {
+        padding: 14px;
+    }
+
+    .sensor-card p span {
+        font-size: 1.5rem;
+    }
+
+    .operation-grid {
+        gap: 16px;
+    }
+
+    .action-buttons {
+        grid-template-columns: 1fr;
+    }
+
+    #press-visualization {
+        min-height: 260px;
+        padding: 12px;
+    }
+
+    .technical-data dl {
+        grid-template-columns: 1fr;
+        gap: 5px;
+    }
+
+    .technical-data dd {
+        text-align: left;
+        margin-bottom: 12px;
+    }
+
+}
+
+
+/* 19. Velmi male displeje */
+
+@media (max-width: 360px) {
+
+    .sensor-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+/* 20. Obmedzenie animacii podla preferencii */
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+
+}
+
+/* ==================================================
+   21. Dynamicka vizualizacia hydraulickeho lisu
+   ================================================== */
+
+#press-visualization {
+    overflow: hidden;
+}
+
+#press-model {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+}
+
+#press-model text {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+
+#press-model #hydraulic-lines,
+#press-model #pump-arrow,
+#press-model #cylinder-pressure,
+#press-model #cooling-fan {
+    transition:
+        stroke 0.3s ease,
+        fill 0.3s ease;
+}
+
+/* Aktivne hydraulicke cerpadlo */
+
+#pump-symbol.component-active circle {
+    stroke: #f59e0b;
+    filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.5));
+}
+
+/* Aktivne chladenie oleja */
+
+#cooling-symbol.component-active circle {
+    stroke: #38bdf8;
+    filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.5));
+}
+
+#cooling-symbol.component-active #cooling-fan {
+    transform-origin: 335px 148px;
+    animation: fan-rotation 1.5s linear infinite;
+}
+
+/* Animacia ventilatora chladenia */
+
+@keyframes fan-rotation {
+
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+
+}
+
+/* Graficke zvyraznenie meranych hodnot */
+
+#svg-position,
+#svg-pressure,
+#svg-force {
+    font-weight: 600;
+    fill: var(--primary);
+}
+
+/* Responzivna vizualizacia */
+
+@media (max-width: 600px) {
+
+    #press-model {
+        max-width: 100%;
+    }
+
+    #press-visualization {
+        min-height: 240px;
+        padding: 8px;
+    }
+
+}
+
+/* Respektovanie nastavenia obmedzenych animacii */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #cooling-symbol.component-active #cooling-fan {
+        animation: none;
+    }
+
+}
+
+/* ==================================================
+   22. Dynamicke technicke grafy
+   ================================================== */
+
+.chart-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.chart-heading h2 {
+    margin-bottom: 6px;
+}
+
+.chart-description {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+
+/* Stav merania */
+
+#chart-status {
+    padding: 8px 12px;
+    background: var(--panel-dark);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+#chart-status[data-status="running"] {
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+#chart-status[data-status="completed"] {
+    color: var(--success);
+    border-color: var(--success);
+}
+
+#chart-status[data-status="interrupted"] {
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+
+/* Suhrnne vysledky */
+
+.chart-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.chart-stat {
+    min-width: 0;
+    padding: 16px;
+    background: var(--panel-dark);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.chart-stat h3 {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.chart-stat strong {
+    color: var(--white);
+    font-size: clamp(1.1rem, 2vw, 1.5rem);
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* Jednotlive grafy */
+
+.chart-block {
+    margin-bottom: 20px;
+}
+
+.chart-block h3 {
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+}
+
+.chart-block canvas {
+    width: 100%;
+    height: 220px;
+}
+
+.chart-force-title {
+    color: #f59e0b;
+}
+
+.chart-pressure-title {
+    color: #38bdf8;
+}
+
+.chart-position-title {
+    color: #4ade80;
+}
+
+.chart-note {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+
+/* Responzivita grafov */
+
+@media (max-width: 850px) {
+
+    .chart-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .chart-block canvas {
+        height: 190px;
+    }
+
+    .chart-stat {
+        padding: 12px;
+    }
+
+    .chart-summary {
+        gap: 10px;
+    }
+
+}
+
+/* ==================================================
+   23. Diagnostika a servisne funkcie
+   ================================================== */
+
+#diagnostic-status.status-normal {
+    border-left-color: var(--success);
+    background: rgba(34, 197, 94, 0.06);
+}
+
+#diagnostic-status.status-warning {
+    border-left-color: var(--warning);
+    background: rgba(245, 158, 11, 0.08);
+}
+
+#diagnostic-status.status-critical {
+    border-left-color: var(--danger);
+    background: rgba(239, 68, 68, 0.08);
+}
+
+#diagnostic-status {
+    font-weight: 600;
+}
+
+.alarm-heading {
+    margin-top: 24px;
+    margin-bottom: 6px;
+}
+
+.alarm-description {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+#alarm-list {
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+#alarm-list li {
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+#alarm-list li[data-level="warning"] {
+    border-left-color: var(--warning);
+    color: #fbbf24;
+}
+
+#alarm-list li[data-level="critical"] {
+    border-left-color: var(--danger);
+    color: #fca5a5;
+}
+
+#leak-toggle {
+    border-color: var(--warning);
+    color: var(--warning);
+}
+
+#leak-toggle[aria-pressed="true"] {
+    background: #78350f;
+    border-color: var(--warning);
+    color: #fef3c7;
+}
+
+#reset-fault {
+    background: #1e3a8a;
+    border-color: #3b82f6;
+    color: var(--white);
+}
+
+#reset-fault:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
+#control-feedback {
+    color: var(--warning);
+    font-size: 0.85rem;
+    margin-top: 10px;
+}
+
+input[type="range"]:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* ==================================================
+   24. Historia vyroby a vyrobne statistiky
+   ================================================== */
+
+.history-description {
+    font-size: 0.85rem;
+    color: #a0aec0;
+    margin-bottom: 20px;
+}
+
+.production-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.production-stat {
+    min-width: 0;
+    padding: 18px;
+    background: var(--panel-dark);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.production-stat h3 {
+    font-size: 0.8rem;
+    color: #a0aec0;
+    font-weight: 500;
+    margin-bottom: 10px;
+}
+
+.production-stat strong {
+    color: var(--primary);
+    font-size: clamp(1.1rem, 2vw, 1.6rem);
+    font-variant-numeric: tabular-nums;
+}
+
+.history .table-wrapper {
+    max-height: 420px;
+    overflow: auto;
+}
+
+.history table {
+    min-width: 650px;
+}
+
+.history th {
+    position: sticky;
+    top: 0;
+    background: var(--panel-dark);
+    z-index: 1;
+}
+
+.history td {
+    font-variant-numeric: tabular-nums;
+}
+
+.history tbody tr:hover {
+    background: rgba(245, 158, 11, 0.04);
+}
+
+.history-empty {
+    padding: 30px;
+    text-align: center;
+    color: #a0aec0;
+}
+
+.cycle-result-ok {
+    color: var(--success);
+    font-weight: 600;
+}
+
+.history-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+#export-csv {
+    background: #166534;
+    color: #ffffff;
+    border-color: #22c55e;
+}
+
+#export-csv:hover:not(:disabled) {
+    background: #15803d;
+}
+
+#export-feedback {
+    color: var(--success);
+    font-size: 0.85rem;
+}
+
+.history-note {
+    margin-top: 14px;
+    color: #a0aec0;
+    font-size: 0.8rem;
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 850px) {
+
+    .production-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .production-stat {
+        padding: 12px;
+    }
+
+    .production-summary {
+        gap: 10px;
+    }
+
+    .history-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    #export-csv {
+        width: 100%;
+    }
+
+}
