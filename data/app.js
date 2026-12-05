@@ -23,6 +23,12 @@ import {
 
 import { renderPress } from "./visualization.js";
 
+import {
+    beginCycleChart,
+    recordCycleSample,
+    renderCycleCharts
+} from "./charts.js";
+
 
 
 /* 1. Inicializacia zariadenia */
@@ -283,6 +289,7 @@ function renderDashboard() {
     renderCalculations();
     renderCycleControls();
     renderPress(state);
+    renderCycleCharts(state);
     renderJSON();
 
 }
@@ -365,15 +372,24 @@ document
 
 /* Spustenie lisovacieho cyklu */
 
+/* Spustenie lisovacieho cyklu */
+
 document
     .getElementById("start-cycle")
     .addEventListener("click", () => {
 
         const success = startCycle(state);
 
+        if (success && state.activeCycle) {
+
+            beginCycleChart(state);
+
+        }
+
         handleControlResult(success);
 
     });
+
 
 
 /* Zastavenie lisovacieho cyklu */
@@ -414,8 +430,24 @@ console.log("Machine state:", state);
 
 setInterval(() => {
 
+    // Zachovanie odkazu na aktualny cyklus.
+    const activeCycle = state.activeCycle;
+
+    // Vypocet novych prevadzkovych hodnot.
     updateSimulation(state);
 
+    // Zaznamenanie hodnot do technickych grafov.
+    if (activeCycle) {
+
+        recordCycleSample(
+            state,
+            activeCycle.elapsedSeconds
+        );
+
+    }
+
+    // Aktualizacia pouzivatelskeho rozhrania.
     renderDashboard();
 
 }, MACHINE_CONFIG.updateInterval);
+

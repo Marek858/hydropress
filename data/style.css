@@ -791,3 +791,144 @@ tbody tr:hover {
     }
 
 }
+
+/* ==================================================
+   22. Dynamicke technicke grafy
+   ================================================== */
+
+.chart-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.chart-heading h2 {
+    margin-bottom: 6px;
+}
+
+.chart-description {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+
+/* Stav merania */
+
+#chart-status {
+    padding: 8px 12px;
+    background: var(--panel-dark);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+#chart-status[data-status="running"] {
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+#chart-status[data-status="completed"] {
+    color: var(--success);
+    border-color: var(--success);
+}
+
+#chart-status[data-status="interrupted"] {
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+
+/* Suhrnne vysledky */
+
+.chart-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.chart-stat {
+    min-width: 0;
+    padding: 16px;
+    background: var(--panel-dark);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.chart-stat h3 {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.chart-stat strong {
+    color: var(--white);
+    font-size: clamp(1.1rem, 2vw, 1.5rem);
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* Jednotlive grafy */
+
+.chart-block {
+    margin-bottom: 20px;
+}
+
+.chart-block h3 {
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+}
+
+.chart-block canvas {
+    width: 100%;
+    height: 220px;
+}
+
+.chart-force-title {
+    color: #f59e0b;
+}
+
+.chart-pressure-title {
+    color: #38bdf8;
+}
+
+.chart-position-title {
+    color: #4ade80;
+}
+
+.chart-note {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+
+/* Responzivita grafov */
+
+@media (max-width: 850px) {
+
+    .chart-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .chart-block canvas {
+        height: 190px;
+    }
+
+    .chart-stat {
+        padding: 12px;
+    }
+
+    .chart-summary {
+        gap: 10px;
+    }
+
+}

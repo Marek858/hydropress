@@ -446,16 +446,123 @@
         </section>
 
         <!-- Graf prevádzkových údajov -->
-        <section class="panel charts">
-            <h2>Priebeh lisovacieho cyklu</h2>
+        <!-- Dynamicke technicke grafy -->
+<section class="panel charts">
 
-            <canvas id="cycle-chart"
-                    width="800"
-                    height="300"
-                    aria-label="Graf priebehu lisovacej sily">
-                Graf priebehu lisovacej sily.
-            </canvas>
-        </section>
+    <div class="chart-heading">
+
+        <div>
+
+            <h2>Analýza lisovacieho cyklu</h2>
+
+            <p class="chart-description">
+                Dynamický záznam prevádzkových veličín
+                hydraulického lisu HP-01.
+            </p>
+
+        </div>
+
+        <p id="chart-status" data-status="idle">
+            Čaká sa na lisovací cyklus.
+        </p>
+
+    </div>
+
+    <!-- Suhrnne vysledky -->
+
+    <div class="chart-summary">
+
+        <article class="chart-stat">
+            <h3>Maximálna sila</h3>
+            <strong id="chart-maximum-force">0 kN</strong>
+        </article>
+
+        <article class="chart-stat">
+            <h3>Maximálny tlak</h3>
+            <strong id="chart-maximum-pressure">0 bar</strong>
+        </article>
+
+        <article class="chart-stat">
+            <h3>Maximálny zdvih</h3>
+            <strong id="chart-maximum-position">0 mm</strong>
+        </article>
+
+        <article class="chart-stat">
+            <h3>Trvanie merania</h3>
+            <strong id="chart-duration">0 s</strong>
+        </article>
+
+    </div>
+
+    <!-- Graf lisovacej sily -->
+
+    <div class="chart-block">
+
+        <h3 class="chart-force-title">
+            Lisovacia sila F(t)
+        </h3>
+
+        <canvas id="force-chart"
+                width="800"
+                height="220"
+                role="img"
+                aria-label="Graf lisovacej sily v závislosti od času">
+
+            Graf lisovacej sily.
+
+        </canvas>
+
+    </div>
+
+    <!-- Graf hydraulickeho tlaku -->
+
+    <div class="chart-block">
+
+        <h3 class="chart-pressure-title">
+            Hydraulický tlak p(t)
+        </h3>
+
+        <canvas id="pressure-chart"
+                width="800"
+                height="220"
+                role="img"
+                aria-label="Graf hydraulického tlaku v závislosti od času">
+
+            Graf hydraulického tlaku.
+
+        </canvas>
+
+    </div>
+
+    <!-- Graf polohy piesta -->
+
+    <div class="chart-block">
+
+        <h3 class="chart-position-title">
+            Poloha piesta s(t)
+        </h3>
+
+        <canvas id="position-chart"
+                width="800"
+                height="220"
+                role="img"
+                aria-label="Graf polohy piesta v závislosti od času">
+
+            Graf polohy piesta.
+
+        </canvas>
+
+    </div>
+
+    <p class="chart-note">
+
+        Interval zaznamenávania: 1 sekunda.
+        Výsledky predstavujú údaje softvérovej simulácie.
+
+    </p>
+
+</section>
+
 
         <!-- Diagnostika -->
         <section class="panel diagnostics">
