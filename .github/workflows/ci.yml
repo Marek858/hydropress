@@ -1,0 +1,94 @@
+# ==================================================
+# HYDROPRESS - Continuous Integration
+# Laboratorny trening
+# ==================================================
+
+name: HydroPress CI
+
+# Automaticke spustenie workflow
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  validation:
+
+    name: Validate, test and build HydroPress
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 10
+
+    steps:
+
+      # 1. Ziskanie zdrojoveho kodu
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      # 2. Priprava Node.js
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      # 3. Priprava Pythonu
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # 4. Kontrola vyvojoveho prostredia
+
+      - name: Check environment
+        run: |
+          node --version
+          python --version
+          make --version
+
+      # 5. Kontrola syntaxe
+
+      - name: Validate source code
+        run: make check
+
+      # 6. Automatizovane testy
+
+      - name: Run automated tests
+        run: make test
+
+      # 7. Zostavenie distribucnej verzie
+
+      - name: Build distribution
+        run: make build
+
+      # 8. Kontrola vyslednych suborov
+
+      - name: Verify distribution files
+        run: |
+          test -f dist/index.html
+          test -f dist/style.css
+          test -f dist/app.js
+          test -f dist/calculations.js
+          test -f dist/simulation.js
+          test -f dist/visualization.js
+          test -f dist/charts.js
+          test -f dist/history.js
+          diff -r data dist
+
+      # 9. Ulozenie distribucnej verzie
+
+      - name: Upload distribution artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hydropress-distribution
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
