@@ -932,3 +932,88 @@ tbody tr:hover {
     }
 
 }
+
+/* ==================================================
+   23. Diagnostika a servisne funkcie
+   ================================================== */
+
+#diagnostic-status.status-normal {
+    border-left-color: var(--success);
+    background: rgba(34, 197, 94, 0.06);
+}
+
+#diagnostic-status.status-warning {
+    border-left-color: var(--warning);
+    background: rgba(245, 158, 11, 0.08);
+}
+
+#diagnostic-status.status-critical {
+    border-left-color: var(--danger);
+    background: rgba(239, 68, 68, 0.08);
+}
+
+#diagnostic-status {
+    font-weight: 600;
+}
+
+.alarm-heading {
+    margin-top: 24px;
+    margin-bottom: 6px;
+}
+
+.alarm-description {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+#alarm-list {
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+#alarm-list li {
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+#alarm-list li[data-level="warning"] {
+    border-left-color: var(--warning);
+    color: #fbbf24;
+}
+
+#alarm-list li[data-level="critical"] {
+    border-left-color: var(--danger);
+    color: #fca5a5;
+}
+
+#leak-toggle {
+    border-color: var(--warning);
+    color: var(--warning);
+}
+
+#leak-toggle[aria-pressed="true"] {
+    background: #78350f;
+    border-color: var(--warning);
+    color: #fef3c7;
+}
+
+#reset-fault {
+    background: #1e3a8a;
+    border-color: #3b82f6;
+    color: var(--white);
+}
+
+#reset-fault:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
+#control-feedback {
+    color: var(--warning);
+    font-size: 0.85rem;
+    margin-top: 10px;
+}
+
+input[type="range"]:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}

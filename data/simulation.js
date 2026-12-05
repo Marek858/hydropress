@@ -43,6 +43,13 @@ export const MACHINE_CONFIG = Object.freeze({
     holdingTime: 3,
 
     coolingPower: 0.15,
+    warningTemperature: 55,
+    criticalTemperature: 70,
+
+    warningOilLevel: 40,
+    criticalOilLevel: 20,
+
+    oilLeakRate: 5,
 
     updateInterval: 1000
 
@@ -75,6 +82,9 @@ export function createInitialState() {
             pump: false,
             cooling: false
         },
+        faultSimulation: {
+    oilLeak: false
+},
 
         settings: {
             targetForce: 80,
@@ -87,10 +97,11 @@ export function createInitialState() {
         },
 
         diagnostics: {
-            level: "normal",
-            message: "Simulácia inicializovaná. Lis je vypnutý.",
-            alarms: []
-        },
+    level: "normal",
+    message: "Simulácia inicializovaná. Lis je vypnutý.",
+    activeCodes: [],
+    alarms: []
+},
 
         activeCycle: null,
 
@@ -135,6 +146,9 @@ export function isValidRange(value, minimum, maximum) {
 /* 6. Ovladanie hydraulickeho cerpadla */
 
 export function setPump(state, enabled) {
+    if (state.status === "fault") {
+    return false;
+}
 
     if (typeof enabled !== "boolean") {
         return false;
@@ -313,6 +327,9 @@ export function startCycle(state) {
 /* 11. Zastavenie simulacie */
 
 export function stopCycle(state) {
+    if (state.status === "fault") {
+    return false;
+}
 
     state.devices.pump = false;
 
@@ -613,7 +630,27 @@ export function updateSimulation(state) {
 
     let flow = 0;
 
-    sensors.pistonSpeed = 0;
+sensors.pistonSpeed = 0;
+
+
+/* Simulovany unik hydraulickeho oleja */
+
+if (
+    state.devices.pump
+    && state.faultSimulation.oilLeak
+) {
+
+    sensors.oilLevel = Math.max(
+        0,
+        sensors.oilLevel - config.oilLeakRate * seconds
+    );
+
+}
+
+
+/* Kontrola pred pohybom piesta */
+
+evaluateDiagnostics(state);
 
     if (state.devices.pump) {
 
@@ -675,10 +712,313 @@ export function updateSimulation(state) {
     );
 
 
-    /* Aktualizacia casu */
+/* Diagnostika po aktualizacii senzorov */
+
+evaluateDiagnostics(state);
+
+
+/* Aktualizacia casu */
+
+updateTimestamp(state);
+
+return state;
+
+}
+
+/* ==================================================
+   16. Diagnostika a poruchove stavy
+   ================================================== */
+
+
+/* Aktivacia simulovaneho uniku oleja */
+
+export function setOilLeak(state, enabled) {
+
+    if (typeof enabled !== "boolean") {
+        return false;
+    }
+
+    state.faultSimulation.oilLeak = enabled;
 
     updateTimestamp(state);
 
-    return state;
+    return true;
+
+}
+
+
+/* Vyhodnotenie prevadzkovych podmienok */
+
+function collectDiagnosticConditions(state) {
+
+    const config = MACHINE_CONFIG;
+    const sensors = state.sensors;
+
+    const conditions = [];
+
+
+    // Kontrola teploty hydraulickeho oleja.
+
+    if (sensors.oilTemperature >= config.criticalTemperature) {
+
+        conditions.push({
+            code: "TEMP_CRITICAL",
+            level: "critical",
+            message: "Kritická teplota hydraulického oleja."
+        });
+
+    } else if (
+        sensors.oilTemperature >= config.warningTemperature
+    ) {
+
+        conditions.push({
+            code: "TEMP_WARNING",
+            level: "warning",
+            message: "Zvýšená teplota hydraulického oleja."
+        });
+
+    }
+
+
+    // Kontrola hladiny hydraulickeho oleja.
+
+    if (sensors.oilLevel <= config.criticalOilLevel) {
+
+        conditions.push({
+            code: "OIL_CRITICAL",
+            level: "critical",
+            message: "Kriticky nízka hladina hydraulického oleja."
+        });
+
+    } else if (
+        sensors.oilLevel <= config.warningOilLevel
+    ) {
+
+        conditions.push({
+            code: "OIL_WARNING",
+            level: "warning",
+            message: "Nízka hladina hydraulického oleja."
+        });
+
+    }
+
+
+    // Indikacia simulovaneho uniku.
+
+    if (
+        state.faultSimulation.oilLeak
+        && state.devices.pump
+    ) {
+
+        conditions.push({
+            code: "OIL_LEAK",
+            level: "warning",
+            message: "Aktívna simulácia úniku hydraulického oleja."
+        });
+
+    }
+
+    return conditions;
+
+}
+
+
+/* Zaznamenanie alarmu */
+
+function addAlarm(state, condition) {
+
+    state.diagnostics.alarms.unshift({
+
+        time: new Date().toISOString(),
+
+        code: condition.code,
+
+        level: condition.level,
+
+        message: condition.message
+
+    });
+
+    // V pamati uchovavame poslednych 100 alarmov.
+
+    if (state.diagnostics.alarms.length > 100) {
+        state.diagnostics.alarms.pop();
+    }
+
+}
+
+
+/* Automaticke vyhodnotenie diagnostiky */
+
+export function evaluateDiagnostics(state) {
+
+    const diagnostics = state.diagnostics;
+
+    const conditions =
+        collectDiagnosticConditions(state);
+
+
+    // Zaznamenanie iba novo vzniknutych alarmov.
+
+    conditions.forEach((condition) => {
+
+        if (!diagnostics.activeCodes.includes(condition.code)) {
+
+            addAlarm(state, condition);
+
+        }
+
+    });
+
+    diagnostics.activeCodes = conditions.map(
+        condition => condition.code
+    );
+
+
+    /* Kriticke poruchy */
+
+    const critical = conditions.filter(
+        condition => condition.level === "critical"
+    );
+
+    if (critical.length > 0) {
+
+        if (state.status !== "fault") {
+
+            stopCycle(state);
+
+            state.status = "fault";
+
+        }
+
+        diagnostics.level = "critical";
+
+        diagnostics.message = critical
+            .map(condition => condition.message)
+            .join(" ")
+            + " Simulácia bola automaticky zastavená.";
+
+        return diagnostics.level;
+
+    }
+
+
+    /* Porucha zostava zablokovana */
+
+    if (state.status === "fault") {
+
+        diagnostics.level = "critical";
+
+        diagnostics.message =
+            "Porucha je zablokovaná. Odstráňte príčinu a potvrďte reset poruchy.";
+
+        return diagnostics.level;
+
+    }
+
+
+    /* Varovne stavy */
+
+    if (conditions.length > 0) {
+
+        diagnostics.level = "warning";
+
+        diagnostics.message = conditions
+            .map(condition => condition.message)
+            .join(" ");
+
+        return diagnostics.level;
+
+    }
+
+
+    /* Navrat do normalneho stavu */
+
+    if (diagnostics.level !== "normal") {
+
+        diagnostics.message =
+            "Sledované veličiny sú opäť v normálnom rozsahu.";
+
+    }
+
+    diagnostics.level = "normal";
+
+    return diagnostics.level;
+
+}
+
+
+/* Doplnenie hydraulickeho oleja */
+
+export function refillOil(state) {
+
+    if (
+        state.devices.pump
+        || state.status === "running"
+        || state.faultSimulation.oilLeak
+    ) {
+
+        return false;
+
+    }
+
+    state.sensors.oilLevel = 100;
+
+    if (state.status !== "fault") {
+
+        state.diagnostics.message =
+            "Hydraulický olej bol doplnený.";
+
+    }
+
+    evaluateDiagnostics(state);
+
+    updateTimestamp(state);
+
+    return true;
+
+}
+
+
+/* Potvrdenie odstranenia poruchy */
+
+export function resetFault(state) {
+
+    if (state.status !== "fault") {
+        return false;
+    }
+
+    const config = MACHINE_CONFIG;
+
+    // Reset povolime az po odstraneni priciny poruchy.
+
+    if (
+        state.sensors.oilTemperature >= config.warningTemperature
+        || state.sensors.oilLevel <= config.warningOilLevel
+        || state.faultSimulation.oilLeak
+    ) {
+
+        return false;
+
+    }
+
+    state.status = state.sensors.pistonPosition > 0
+        ? "stopped"
+        : "idle";
+
+    state.phase = state.sensors.pistonPosition > 0
+        ? "stopped"
+        : "idle";
+
+    state.diagnostics.level = "normal";
+
+    state.diagnostics.activeCodes = [];
+
+    state.diagnostics.message =
+        "Porucha bola odstránená. Čerpadlo je vypnuté.";
+
+    updateTimestamp(state);
+
+    return true;
 
 }

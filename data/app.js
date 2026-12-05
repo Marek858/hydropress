@@ -13,7 +13,10 @@ import {
     setTargetStroke,
     startCycle,
     stopCycle,
-    updateSimulation
+    updateSimulation,
+    setOilLeak,
+    refillOil,
+    resetFault
 } from "./simulation.js";
 
 import {
@@ -207,9 +210,15 @@ function renderMachineStatus() {
 
 function renderDiagnostics() {
 
-    const element = document.getElementById("diagnostic-status");
+    const element =
+        document.getElementById("diagnostic-status");
 
-    element.textContent = state.diagnostics.message;
+    if (element.textContent !== state.diagnostics.message) {
+
+        element.textContent =
+            state.diagnostics.message;
+
+    }
 
     element.classList.remove(
         "status-normal",
@@ -221,7 +230,48 @@ function renderDiagnostics() {
         `status-${state.diagnostics.level}`
     );
 
+
+    /* Farebna indikacia stavu stroja */
+
+    const machineStatus =
+        document.getElementById("machine-status");
+
+    machineStatus.classList.remove(
+        "status-normal",
+        "status-warning",
+        "status-critical"
+    );
+
+    machineStatus.classList.add(
+        `status-${state.diagnostics.level}`
+    );
+
+
+    /* Historia alarmov */
+
+    const alarmList =
+        document.getElementById("alarm-list");
+
+    alarmList.replaceChildren();
+
+    state.diagnostics.alarms.forEach((alarm) => {
+
+        const item = document.createElement("li");
+
+        item.dataset.level = alarm.level;
+
+        const time = new Date(alarm.time)
+            .toLocaleTimeString("sk-SK");
+
+        item.textContent =
+            `[${time}] ${alarm.code}: ${alarm.message}`;
+
+        alarmList.appendChild(item);
+
+    });
+
 }
+
 
 
 /* 10. Zobrazenie JSON vystupu */
@@ -262,21 +312,53 @@ function renderCalculations() {
 function renderCycleControls() {
 
     const running = state.status === "running";
+    const fault = state.status === "fault";
+    const leak = state.faultSimulation.oilLeak;
+
+
+    /* Ovladanie hydraulickeho lisu */
+
+    document.getElementById("pump-toggle").disabled =
+        fault;
 
     document.getElementById("start-cycle").disabled =
-        !state.devices.pump || running
-        || state.status === "fault";
+        !state.devices.pump || running || fault;
 
     document.getElementById("stop-cycle").disabled =
-        !state.devices.pump && !running;
+        fault || (!state.devices.pump && !running);
 
     document.getElementById("target-force").disabled =
-        running;
+        running || fault;
 
     document.getElementById("target-stroke").disabled =
-        running;
+        running || fault;
+
+
+    /* Simulacia poruchy */
+
+    const leakButton =
+        document.getElementById("leak-toggle");
+
+    leakButton.setAttribute(
+        "aria-pressed",
+        String(leak)
+    );
+
+    leakButton.textContent = leak
+        ? "Simulácia úniku: ZAP"
+        : "Simulácia úniku: VYP";
+
+
+    /* Servisne funkcie */
+
+    document.getElementById("refill-oil").disabled =
+        state.devices.pump || running || leak;
+
+    document.getElementById("reset-fault").disabled =
+        !fault;
 
 }
+
 /* 11. Aktualizacia celeho dashboardu */
 
 function renderDashboard() {
@@ -404,10 +486,59 @@ document
 
     });
 
+    /* Simulacia uniku hydraulickeho oleja */
+
+document
+    .getElementById("leak-toggle")
+    .addEventListener("click", () => {
+
+        const success = setOilLeak(
+            state,
+            !state.faultSimulation.oilLeak
+        );
+
+        handleControlResult(success);
+
+    });
+
+
+/* Doplnenie hydraulickeho oleja */
+
+document
+    .getElementById("refill-oil")
+    .addEventListener("click", () => {
+
+        const success = refillOil(state);
+
+        handleControlResult(success);
+
+    });
+
+
+/* Reset poruchoveho stavu */
+
+document
+    .getElementById("reset-fault")
+    .addEventListener("click", () => {
+
+        const success = resetFault(state);
+
+        handleControlResult(success);
+
+        if (!success) {
+
+            setText(
+                "control-feedback",
+                "Najskôr odstráňte príčinu poruchy."
+            );
+
+        }
+
+    });
+
 /* 17. Docasne vypnutie neimplementovanych funkcii */
 
 const pendingControls = [
-    "refill-oil",
     "reset-counter",
     "export-csv"
 ];

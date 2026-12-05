@@ -414,6 +414,16 @@
                         Doplniť olej
                     </button>
 
+                    <button id="leak-toggle"
+                        type="button"
+                        aria-pressed="false">
+                    Simulácia úniku: VYP
+                    </button>
+
+                    <button id="reset-fault" type="button">
+                    Reset poruchy
+                    </button>
+
                     <button id="reset-counter" type="button">
                         Reset počítadla
                     </button>
@@ -571,7 +581,13 @@
             <p id="diagnostic-status" role="status">
                 Čaká sa na inicializáciu simulácie.
             </p>
+            <h3 class="alarm-heading">
+                História diagnostických udalostí
+            </h3>
 
+            <p class="alarm-description">
+                Posledných 100 zaznamenaných alarmov zariadenia HP-01.
+            </p>
             <ul id="alarm-list"></ul>
         </section>
 
