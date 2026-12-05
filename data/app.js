@@ -21,6 +21,8 @@ import {
     calculatePressure
 } from "./calculations.js";
 
+import { renderPress } from "./visualization.js";
+
 
 
 /* 1. Inicializacia zariadenia */
@@ -280,6 +282,7 @@ function renderDashboard() {
     renderDiagnostics();
     renderCalculations();
     renderCycleControls();
+    renderPress(state);
     renderJSON();
 
 }

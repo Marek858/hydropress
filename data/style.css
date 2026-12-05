@@ -695,3 +695,99 @@ tbody tr:hover {
     }
 
 }
+
+/* ==================================================
+   21. Dynamicka vizualizacia hydraulickeho lisu
+   ================================================== */
+
+#press-visualization {
+    overflow: hidden;
+}
+
+#press-model {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+}
+
+#press-model text {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+
+#press-model #hydraulic-lines,
+#press-model #pump-arrow,
+#press-model #cylinder-pressure,
+#press-model #cooling-fan {
+    transition:
+        stroke 0.3s ease,
+        fill 0.3s ease;
+}
+
+/* Aktivne hydraulicke cerpadlo */
+
+#pump-symbol.component-active circle {
+    stroke: #f59e0b;
+    filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.5));
+}
+
+/* Aktivne chladenie oleja */
+
+#cooling-symbol.component-active circle {
+    stroke: #38bdf8;
+    filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.5));
+}
+
+#cooling-symbol.component-active #cooling-fan {
+    transform-origin: 335px 148px;
+    animation: fan-rotation 1.5s linear infinite;
+}
+
+/* Animacia ventilatora chladenia */
+
+@keyframes fan-rotation {
+
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+
+}
+
+/* Graficke zvyraznenie meranych hodnot */
+
+#svg-position,
+#svg-pressure,
+#svg-force {
+    font-weight: 600;
+    fill: var(--primary);
+}
+
+/* Responzivna vizualizacia */
+
+@media (max-width: 600px) {
+
+    #press-model {
+        max-width: 100%;
+    }
+
+    #press-visualization {
+        min-height: 240px;
+        padding: 8px;
+    }
+
+}
+
+/* Respektovanie nastavenia obmedzenych animacii */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #cooling-symbol.component-active #cooling-fan {
+        animation: none;
+    }
+
+}
